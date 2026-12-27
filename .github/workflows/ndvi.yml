@@ -1,0 +1,90 @@
+name: Verdor de los potreros
+
+on:
+  schedule:
+    - cron: "37 8 * * *"
+      timezone: "America/Argentina/Buenos_Aires"
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      aviso:
+        description: "Mandar el resumen ahora"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ndvi
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: |
+          pip install --only-binary=:all: -r requirements.txt
+      - name: Buscar pasadas nuevas
+        id: datos
+        env:
+          CLAVE_CAMPO: ${{ secrets.CLAVE_CAMPO }}
+        run: python ndvi.py actualizar
+      - name: Mandar el resumen semanal
+        if: ${{ !cancelled() && github.event_name != 'push' }}
+        env:
+          CLAVE_CAMPO: ${{ secrets.CLAVE_CAMPO }}
+          GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
+          GMAIL_CLAVE_APP: ${{ secrets.GMAIL_CLAVE_APP }}
+          MAIL_DESTINO: ${{ secrets.MAIL_DESTINO }}
+          WHATSAPP_TELEFONO: ${{ secrets.WHATSAPP_TELEFONO }}
+          WHATSAPP_CLAVE: ${{ secrets.WHATSAPP_CLAVE }}
+          AHORA: ${{ inputs.aviso && '--ya' || '' }}
+        run: python ndvi.py avisar $AHORA
+      - name: Guardar los datos
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos
+          git diff --cached --quiet && exit 0
+          git commit -m "Datos del satelite"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  publicar:
+    needs: actualizar
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: |
+          mkdir -p sitio/datos
+          cp index.html sitio/
+          cp datos/campo.enc datos/ndvi.json datos/mapa.enc sitio/datos/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: sitio
+      - id: pagina
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
