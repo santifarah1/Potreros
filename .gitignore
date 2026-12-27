@@ -1,0 +1,6 @@
+.env
+clave*
+__pycache__/
+*.kml
+*.kmz
+*.geojson
