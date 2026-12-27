@@ -40,13 +40,14 @@ header{background:var(--sup);border-bottom:1px solid var(--linea);padding:var(--
 .cab{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-5)}
 .cab p{color:var(--tinta2);flex:1 1 200px}
 main{max-width:1400px;margin:auto;padding:var(--sp-4);display:grid;gap:var(--sp-5);grid-template-columns:minmax(0,1fr)}
+.arriba,.lado{display:grid;gap:var(--sp-5);grid-template-columns:minmax(0,1fr);align-content:start;min-width:0}
 .sec{min-width:0}
 .sup{background:var(--sup);border-radius:var(--radio-g);padding:var(--sp-4)}
 @media (min-width:980px){
-  main{grid-template-columns:minmax(0,11fr) minmax(0,10fr);padding:var(--sp-5)}
-  #s-mapa{grid-row:span 2;position:sticky;top:var(--sp-4);align-self:start}
+  main{padding:var(--sp-5)}
+  .arriba{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #s-mapa{position:sticky;top:var(--sp-4);align-self:start}
   #mapa{max-height:calc(100vh - 190px)}
-  #s-tabla{grid-column:1/-1}
 }
 /* 4. Componentes */
 .btn{min-height:44px;padding:var(--sp-2) var(--sp-4);border:1px solid var(--linea);border-radius:var(--radio);background:var(--sup);cursor:pointer;font-weight:600}
@@ -74,14 +75,15 @@ main{max-width:1400px;margin:auto;padding:var(--sp-4);display:grid;gap:var(--sp-
 .ley .rampa{width:200px}.ley .rampa i{display:block;height:12px;border:1px solid var(--linea)}
 .ley .rampa span{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .ley b{font-weight:400;display:inline-flex;align-items:center;gap:var(--sp-2)}
-.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sp-3);align-items:center;width:100%;min-height:52px;text-align:left;background:none;border:0;border-top:1px solid var(--linea);padding:var(--sp-2);cursor:pointer}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3);align-items:center;width:100%;min-height:52px;text-align:left;background:none;border:0;border-top:1px solid var(--linea);padding:var(--sp-2);cursor:pointer}
 .plaqueta{font-family:var(--chapa);font-weight:600;border:2px solid var(--tinta);border-radius:var(--radio);min-width:52px;text-align:center;padding:2px var(--sp-1);line-height:1.2;background:var(--sup)}
 .plaqueta small{display:block;font-size:.75rem;font-weight:400}
-.item em{font-style:normal;font-family:var(--chapa);font-size:var(--t-lg);font-variant-numeric:tabular-nums}
-.gr h3{margin:var(--sp-4) 0 var(--sp-1);display:flex;gap:var(--sp-2);align-items:center}
+.intro{font-size:1.125rem;margin-top:var(--sp-2);max-width:65ch}.intro+.intro{margin-top:var(--sp-1)}
+.gr>p{color:var(--tinta2);margin-bottom:var(--sp-2);max-width:65ch}.resto{margin:0;padding:0;list-style:none}.resto li{padding:var(--sp-1) 0}
+.gr h3{margin:var(--sp-5) 0 var(--sp-1);font-size:1.125rem;display:flex;gap:var(--sp-2);align-items:center}
 .ic{width:20px;height:20px;flex:none}
 .det-cab{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);align-items:end;justify-content:space-between}
-.det-cab .cifra{font-family:var(--chapa);font-size:var(--t-2xl);line-height:1;font-variant-numeric:tabular-nums}
+.det-cab .cifra{font-family:var(--chapa);font-size:var(--t-xl);line-height:1.1}
 .estado{display:flex;gap:var(--sp-2);align-items:center;font-weight:600}
 .graf{position:relative;margin-top:var(--sp-3)}
 .graf>svg{display:block;width:100%;height:auto;overflow:visible}
@@ -111,7 +113,7 @@ td .lnk{background:none;border:0;padding:0;min-height:44px;font-weight:600;text-
   #tabla td:nth-child(n+3){grid-column:1/-1;text-align:left;font-size:var(--t-sm)}
   #tabla td:nth-child(4){grid-row:2;font-size:var(--t-md)}
   #tabla td .lnk{width:100%}
-  #tabla td:nth-child(2){align-self:center;font-family:var(--chapa);font-size:var(--t-lg)}
+  #tabla td:nth-child(2){align-self:center;font-weight:600}
   .graf text{font-size:20px}
 }
 dialog{border:0;border-radius:var(--radio-g);background:var(--sup);color:var(--tinta);width:min(760px,calc(100vw - 24px));max-height:92vh;padding:var(--sp-5) var(--sp-4);overflow:auto}
@@ -124,7 +126,7 @@ progress{width:100%;height:16px;accent-color:var(--acento)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* 5. Preferencias */
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
-@media print{header .btn,.barra,dialog{display:none}}
+@media print{body{background:#fff}header .btn,.barra,dialog,#s-det,#s-tabla,#avisos{display:none!important}main,.arriba{display:block}#s-mapa{position:static}#mapa{max-height:11cm}.sup{padding:0}.item{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -135,6 +137,7 @@ progress{width:100%;height:16px;accent-color:var(--acento)}
 </div></header>
 <main>
   <div id="avisos"></div>
+  <div class="arriba">
   <section class="sec" id="s-mapa" aria-labelledby="h-mapa" hidden>
     <h2 id="h-mapa" class="sr">Mapa</h2>
     <div class="barra">
@@ -144,10 +147,13 @@ progress{width:100%;height:16px;accent-color:var(--acento)}
     <svg id="mapa" role="group" aria-label="Mapa de los potreros. Elegí uno para ver su detalle."></svg>
     <div class="ley" id="ley"></div>
   </section>
+  <div class="lado">
   <section class="sec sup" id="s-parte" aria-labelledby="h-parte" hidden>
-    <h2 id="h-parte">Qué mirar esta semana</h2><div id="parte"></div>
+    <h2 id="h-parte">Informe del campo</h2><div id="parte"></div>
   </section>
   <section class="sec sup" id="s-det" aria-labelledby="h-det" hidden tabindex="-1"></section>
+  </div>
+  </div>
   <section class="sec sup" id="s-tabla" aria-labelledby="h-tabla" hidden>
     <h2 id="h-tabla">Todos los potreros</h2>
     <table id="tabla"><thead></thead><tbody></tbody></table>
@@ -338,6 +344,41 @@ function analizar(serie,hoy,malas=new Set()){
   return {estado,fecha:f,valor:v,pasos,dias:dias(g[i][0],f),desde:g[i][1],antes:mes,anios};
 }
 
+const cienN=v=>Math.floor(v*100+.5);
+function palabra(v){const n=cienN(v);return n<20?'casi sin verde':n<35?'poco verde':n<55?'verde a medias':n<75?'verde':'muy verde'}
+/* Gemelo de informe() en ndvi.py: mismo texto en la pagina y en el mail. */
+function informe(campo,d,hoy){
+  const dm=f=>f.slice(8)+'/'+f.slice(5,7),pasto=campo.potreros.filter(p=>p.tipo==='pasto'&&(d.px[p.id]??0)>=MIN_PIXELES),ser=pasto.map(p=>d.series[p.id]??[]);
+  let malas=fechasDudosas(ser);const duda=aConfirmar(ser,malas);if(duda)malas.add(duda);
+  const L=pasto.map((p,i)=>({id:p.id,n:`${p.nombre.replace('Potrero ','')} (${p.parcela})`,px:d.px[p.id],a:analizar(ser[i],hoy,malas)}));
+  const vis=L.filter(x=>x.a.fecha&&dias(x.a.fecha,hoy)<=7),no=L.filter(x=>!vis.includes(x)),ult=L.reduce((m,x)=>x.a.fecha&&x.a.fecha>m?x.a.fecha:m,'');
+  const g=e=>vis.filter(x=>x.a.estado===e),md=x=>mediana(Object.values(x.a.anios)),B=[],p=[];
+  const fin={t:'Cómo leerlo',p:['Este informe mira el color del campo desde el satélite. No mide cuántos kilos de pasto hay ni distingue el pasto de los yuyos.'],l:[]};
+  if(!vis.length){p.push('Esta semana hubo nubes, no hay dato nuevo.');if(ult)p.push(`La última imagen buena es del ${dm(ult)}.`);return [{t:'En pocas palabras',p,l:[]},fin]}
+  const con=vis.filter(x=>Object.keys(x.a.anios).length>=3);
+  if(con.length){const t=con.reduce((s,x)=>s+x.px,0),dif=con.reduce((s,x)=>s+x.px*(x.a.valor-md(x)),0)/t;
+    p.push(`En general, el campo está ${Math.abs(dif)<.05?'parecido a':(Math.abs(dif)>=.15?'bastante ':'')+(dif>0?'más verde que':'menos verde que')} otros años para esta fecha.`)}
+  const ir=['bajon','cayendo','abajo'].reduce((s,e)=>s+g(e).length,0),bien=g('mejor').length+g('arriba').length;
+  p.push((ir?`Hay ${ir} ${ir>1?'potreros':'potrero'} para ir a mirar`:'No hay ningún potrero que preocupe')+(bien?` y ${bien} que ${bien>1?'se destacan':'se destaca'} por lo verde.`:'.'));
+  p.push(`La última imagen buena es del ${dm(ult)}.`);
+  if(duda)p.push(`La imagen del ${dm(duda)} parece tener nube fina. Hay que esperar a la próxima para confirmar.`);
+  B.push({t:'En pocas palabras',p,l:[]});
+  const blo=(e,t,intro,tx,k)=>{const x=g(e).map((y,i)=>[k(y),i,y]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(x.length)B.push({e,t,p:intro?[intro]:[],l:x.map(([,,y])=>[y.id,y.n,tx(y.a,y)])})};
+  blo('bajon','Perdieron el verde de golpe','Si los pastorearon o los cortaron, es normal. Si no, conviene ir a verlos.',
+    a=>palabra(a.antes)===palabra(a.valor)?`bajó bastante en el último mes, aunque sigue ${palabra(a.valor)}.`:`en el último mes pasó de ${palabra(a.antes)} a ${palabra(a.valor)}.`,x=>x.a.valor-x.a.antes);
+  blo('cayendo','Se vienen apagando de a poco','Fijate si tienen hacienda, si les falta agua o si el pasto se está secando.',
+    a=>palabra(a.desde)===palabra(a.valor)?`hace ${a.dias} días que baja, aunque sigue ${palabra(a.valor)}.`:`hace ${a.dias} días que baja. Estaba ${palabra(a.desde)} y ahora está ${palabra(a.valor)}.`,x=>x.a.valor-x.a.desde);
+  blo('abajo','Más flojos que todos los años','Para esta fecha suelen estar mejor.',
+    (a,x)=>palabra(md(x))===palabra(a.valor)?`está ${palabra(a.valor)}, menos que lo habitual.`:`está ${palabra(a.valor)}. Lo habitual es que esté ${palabra(md(x))}.`,x=>x.a.valor-md(x));
+  blo('mejor','En su mejor momento del año','Buen momento para ir a verlos y decidir.',a=>`está ${palabra(a.valor)}.`,x=>-x.a.valor);
+  blo('arriba','Más verdes que todos los años','',a=>`está ${palabra(a.valor)}, más que en esta fecha de cualquier año anterior.`,x=>md(x)-x.a.valor);
+  const nor=g('normal');
+  if(nor.length)B.push({e:'normal',t:ir||bien?'El resto, sin cambios importantes':'Cómo está cada uno',p:[],l:['muy verde','verde','verde a medias','poco verde','casi sin verde'].map(w=>[null,w[0].toUpperCase()+w.slice(1),nor.filter(x=>palabra(x.a.valor)===w).map(x=>x.n).join(', ')+'.']).filter(x=>x[2]!=='.')});
+  if(no.length)B.push({e:'sin_dato',t:'No se pudieron ver esta semana',p:['Los taparon las nubes o la sombra: '+no.map(x=>x.n).join(', ')+'.'],l:[]});
+  B.push(fin);return B;
+}
+const textoInforme=(B,hoy)=>[`Informe del campo, ${hoy.slice(8)}/${hoy.slice(5,7)}`,...B.flatMap(b=>['',b.t.toUpperCase(),...b.p,...b.l.map(x=>`- ${x[1]}: ${x[2]}`)])].join('\n');
+
 /* ===== 4e. Lectura de archivos de potreros ===== */
 async function abrirKmz(buf){
   const d=new DataView(buf),u=new Uint8Array(buf);let e=buf.byteLength-22;
@@ -481,6 +522,7 @@ const f0=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0}),f1=new Intl.Nu
 const cien=v=>v==null?'—':f0.format(Math.floor(v*100+.5)), dma=f=>f?`${f.slice(8)}/${f.slice(5,7)}/${f.slice(0,4)}`:'—', dm=f=>`${f.slice(8)}/${f.slice(5,7)}`;
 const corto=n=>n.replace(/^potrero\s+/i,'');
 const orden=(a,b)=>a.parcela.localeCompare(b.parcela,'es')*-1||corto(a.nombre).localeCompare(corto(b.nombre),'es',{numeric:true});
+const mayus=t=>t[0].toUpperCase()+t.slice(1);
 const icono=e=>{const s=el('svg',{class:'ic',viewBox:'0 0 20 20','aria-hidden':'true'});s.append(el('path',{d:ESTADOS[e].i,fill:e==='mejor'?'currentColor':'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}));return s};
 function color(v){v=Math.min(1,Math.max(0,v));let i=1;while(i<RAMPA.length-1&&v>RAMPA[i][0])i++;const [a,ca]=RAMPA[i-1],[b,cb]=RAMPA[i],t=(v-a)/(b-a),h=(c,k)=>parseInt(c.slice(1+2*k,3+2*k),16);return [0,1,2].map(k=>Math.round(h(ca,k)+(h(cb,k)-h(ca,k))*t))}
 const rgb=v=>`rgb(${color(v)})`;
@@ -525,15 +567,15 @@ function renderMapa(){
     const fill=vista.capa!=='potrero'||!pasto?'transparent':hayV?rgb(a.valor):'url(#rayado)';
     const go=()=>elegirPotrero(o.p.id);
     s.append(el('path',{class:'p'+(o.p.id===vista.sel?' sel':''),d:ruta(o.a),'fill-rule':'evenodd',fill,'data-id':o.p.id,tabindex:0,role:'button','aria-pressed':String(o.p.id===vista.sel),
-      'aria-label':`${o.p.nombre}, parcela ${o.p.parcela}. ${hayV?`Verdor ${cien(a.valor)}. `:''}${ESTADOS[a.estado].t}`,onclick:go,onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();$('mapa').querySelector(`[data-id="${o.p.id}"]`)?.focus()}}},
-      el('title',{text:`${o.p.nombre} (${o.p.parcela}): ${hayV?cien(a.valor):'sin dato'}`})))}
+      'aria-label':`${o.p.nombre}, parcela ${o.p.parcela}. ${hayV?`Está ${palabra(a.valor)}. `:''}${ESTADOS[a.estado].t}`,onclick:go,onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();$('mapa').querySelector(`[data-id="${o.p.id}"]`)?.focus()}}},
+      el('title',{text:`${o.p.nombre} (${o.p.parcela}): ${hayV?palabra(a.valor):'sin dato'}`})))}
   if(sel)s.append(el('path',{class:'p2',d:ruta(sel.a)}));
-  const ancho=s.clientWidth||600,k=W/ancho,al=20*k;
+  const k=Math.max(W/(s.clientWidth||600),H/(s.clientHeight||700)),al=20*k;
   for(const o of pol){if(o.p.tipo!=='pasto'||(vista.zona!=='Todo'&&o.p.parcela!==vista.zona))continue;
     const t=corto(o.p.nombre),[cx,cy]=centro(o.a[0]),w=Math.max(al,(t.length*8+8)*k);
     s.append(el('g',{class:'chapa','aria-hidden':'true'},el('rect',{x:cx-w/2,y:cy-al/2,width:w,height:al,rx:3*k,'stroke-width':1.2*k}),el('text',{x:cx,y:cy+5*k,'font-size':14*k,text:t})))}
   const gr=`linear-gradient(90deg,${RAMPA.map(([v,c])=>`${c} ${v*100}%`).join(',')})`;
-  $('ley').replaceChildren(...(vista.capa==='foto'?[]:[el('div',{class:'rampa'},el('i',{style:'background:'+gr}),el('span',{},el('span',{text:'0 suelo'}),el('span',{text:'50'}),el('span',{text:'100 muy verde'}))),
+  $('ley').replaceChildren(...(vista.capa==='foto'?[]:[el('div',{class:'rampa'},el('i',{style:'background:'+gr}),el('span',{},el('span',{text:'Casi sin verde'}),el('span',{text:'Muy verde'}))),
     el('b',{},el('svg',{width:22,height:14,'aria-hidden':'true'},el('rect',{width:22,height:14,fill:'#7b8d94'}),el('path',{d:'M-2 14L10 -2M8 16L20 0M18 16L26 4',stroke:'#dfe5e7','stroke-width':4})),'Sin dato confiable')]),
     mapa?el('span',{class:'nota',text:`${vista.capa==='pixel'?'Puntos medidos el':vista.capa==='foto'?'Foto del':'Foto de fondo del'} ${dma(mapa.fecha)}, la última imagen con casi todo el campo limpio. Contiene datos modificados de Copernicus Sentinel.`}):null);
 }
@@ -545,22 +587,16 @@ function capaPixeles(){
   for(const k of an)for(let i=0;i<k.length;i++)if(k[i]){const X=i%g.w+dx,Y=Math.floor(i/g.w)+dy;if(X<0||Y<0||X>=m.w||Y>=m.h)continue;const j=Y*m.w+X,v=q[j];im.data.set(v===255?[123,141,148,255]:[...color(v/200),255],4*j)}
   c.getContext('2d').putImageData(im,0,0);return m._px=c.toDataURL();
 }
-function frase(a){const md=()=>cien(mediana(Object.values(a.anios)));
-  return {cayendo:()=>`Baja hace ${a.pasos} pasadas (${a.dias} días), de ${cien(a.desde)} a ${cien(a.valor)}`,bajon:()=>`De ${cien(a.antes)} a ${cien(a.valor)}. Puede ser pastoreo o corte`,mejor:()=>'Lo más alto de los últimos 12 meses',
-    abajo:()=>`Lo normal en esta fecha es ${md()}`,arriba:()=>`Lo normal en esta fecha es ${md()}`,normal:()=>Object.keys(a.anios).length>=3?`Lo normal en esta fecha es ${md()}`:'Dentro de lo habitual',
-    sin_dato:()=>a.chico?'Es muy chico para medirlo desde el satélite':a.fecha?`El último dato bueno es del ${dma(a.fecha)}`:'Nunca tuvo una imagen buena'}[a.estado]()}
+function frase(a){const h=Object.values(a.anios),nor=h.length>=3?` En esta fecha suele estar ${palabra(mediana(h))}.`:'',c=(x,t)=>palabra(x)===palabra(a.valor)?`Bajó ${t}, aunque sigue ${palabra(a.valor)}.`:`${t[0].toUpperCase()+t.slice(1)} pasó de ${palabra(x)} a ${palabra(a.valor)}.`;
+  return {cayendo:()=>c(a.desde,`en los últimos ${a.dias} días`)+nor,bajon:()=>c(a.antes,'en el último mes')+' Puede ser pastoreo o corte.'+nor,mejor:()=>'Está en lo más alto de los últimos 12 meses.'+nor,abajo:()=>nor.trim(),arriba:()=>nor.trim(),normal:()=>nor.trim()||'Dentro de lo habitual.',
+    sin_dato:()=>a.chico?'Es muy chico para medirlo desde el satélite.':a.fecha?`El último dato bueno es del ${dma(a.fecha)}.`:'Nunca tuvo una imagen buena.'}[a.estado]()}
 function renderParte(){
-  const {campo,an}=vista,hoy=hoyISO(),pas=campo.potreros.filter(p=>p.tipo==='pasto').sort(orden),h=[],u=ultimaBuena();
-  if(!u||dias(u,hoy)>7)h.push(el('p',{class:'msg',style:'margin-top:12px',text:'Esta semana hubo nubes, no hay dato nuevo.'}));
-  if(vista.duda)h.push(el('p',{class:'msg',style:'margin-top:12px',text:`La imagen del ${dm(vista.duda)} parece tener nube fina. Hay que esperar a la próxima para confirmar.`}));
-  const dif={cayendo:a=>a.valor-a.desde,bajon:a=>a.valor-a.antes,mejor:a=>-a.valor,abajo:a=>a.valor-mediana(Object.values(a.anios)),arriba:a=>mediana(Object.values(a.anios))-a.valor};
-  for(const e of ['cayendo','bajon','mejor','abajo','arriba']){
-    const g=pas.filter(p=>an[p.id].estado===e).sort((x,y)=>dif[e](an[x.id])-dif[e](an[y.id]));if(!g.length)continue;
-    h.push(el('div',{class:'gr'},el('h3',{},icono(e),ESTADOS[e].g),...g.map(p=>el('button',{class:'item',type:'button',onclick:()=>elegirPotrero(p.id,true)},
-      el('span',{class:'plaqueta'},corto(p.nombre),el('small',{text:p.parcela})),el('span',{text:frase(an[p.id])}),el('em',{text:cien(an[p.id].valor)})))));
-  }
-  const n=pas.filter(p=>an[p.id].estado==='normal').length,sd=pas.filter(p=>an[p.id].estado==='sin_dato').length;
-  h.push(el('p',{class:'nota',style:'margin-top:16px',text:`${n} potreros sin cambios para destacar${sd?` y ${sd} sin dato confiable`:''}. El número es el verdor visto desde el satélite, de 0 a 100. No mide los kilos de pasto.`}));
+  const hoy=hoyISO(),B=informe(vista.campo,vista.d,hoy),pot=Object.fromEntries(vista.campo.potreros.map(p=>[p.id,p])),h=[],ok=el('span',{role:'status',class:'nota'});
+  B[0].p.forEach(t=>h.push(el('p',{class:'intro',text:t})));
+  h.push(el('div',{class:'barra',style:'margin:16px 0 0'},el('button',{class:'btn',type:'button',id:'b-copiar',text:'Copiar para mandar',onclick:async()=>{try{await navigator.clipboard.writeText(textoInforme(B,hoy));ok.textContent='Copiado. Pegalo en WhatsApp o en un mail.'}catch(e){ok.textContent='El navegador no dejó copiar.'}}}),el('button',{class:'btn',type:'button',text:'Imprimir',onclick:()=>print()}),ok));
+  for(const b of B.slice(1))h.push(el('div',{class:'gr'},el('h3',{},b.e?icono(b.e):null,b.t),...b.p.map(t=>el('p',{text:t})),
+    b.l.length?b.l[0][0]?b.l.map(([id,,t])=>el('button',{class:'item',type:'button',onclick:()=>elegirPotrero(id,true)},el('span',{class:'plaqueta'},corto(pot[id].nombre),el('small',{text:pot[id].parcela})),el('span',{text:t[0].toUpperCase()+t.slice(1)})))
+      :el('ul',{class:'resto'},...b.l.map(x=>el('li',{},el('strong',{text:x[1]+': '}),x[2]))):null));
   $('parte').replaceChildren(...h);
 }
 function elegirPotrero(id,ir){vista.sel=id;const p=vista.campo.potreros.find(q=>q.id===id);if(vista.zona!=='Todo'&&p.parcela!==vista.zona)vista.zona='Todo';renderMapa();renderDetalle();
@@ -568,8 +604,8 @@ function elegirPotrero(id,ir){vista.sel=id;const p=vista.campo.potreros.find(q=>
 function renderDetalle(){
   const {campo,d,an,malas}=vista,p=campo.potreros.find(q=>q.id===vista.sel),a=an[p.id],s=d.series[p.id]??[],px=d.px[p.id]??0,ult=s.at(-1),hoy=hoyISO();
   const c=[el('div',{class:'det-cab'},el('div',{},el('h2',{id:'h-det',text:`${p.nombre}, parcela ${p.parcela}`}),el('p',{class:'nota',text:`${f1.format(areaHa(p,zonaDe(campo)))} ha`})),
-    el('div',{},el('div',{class:'cifra',text:cien(a.valor)}),el('p',{class:'nota',text:a.valor==null?'sin dato':`verdor (NDVI ${f2.format(a.valor)})`}))),
-    el('p',{class:'estado',style:'margin-top:12px'},icono(a.estado),ESTADOS[a.estado].t),el('p',{text:frase(a)+'.'})];
+    el('div',{},el('div',{class:'cifra',text:a.valor==null?'Sin dato':mayus(palabra(a.valor))}),el('p',{class:'nota',text:a.valor==null?'':`verdor ${cien(a.valor)} de 100`}))),
+    el('p',{class:'estado',style:'margin-top:12px'},icono(a.estado),ESTADOS[a.estado].t),el('p',{text:frase(a)})];
   if(a.chico){$('s-det').replaceChildren(...c);return}
   const bu=s.findLast(r=>r[0]===a.fecha);
   if(bu)c.push(el('p',{class:'nota',text:`Última imagen buena: ${dma(a.fecha)}, con ${f0.format(bu[1+1])} de ${f0.format(px)} píxeles limpios.`+(ult&&ult[0]>a.fecha?` Después pasó el ${dma(ult[0])}: ${motivo(ult,px,malas)}.`:'')}));
@@ -604,7 +640,7 @@ function grafico(s,px,p){
   const u=v.at(-1);g.append(el('circle',{cx:X(num(u[0])),cy:Y(u[1]),r:5.5,style:'fill:var(--dato);stroke:var(--sup);stroke-width:2'}));
   const cr=el('line',{y1:T,y2:H-B,x1:0,x2:0,style:'stroke:var(--tinta);display:none'}),tip=el('div',{class:'tip',hidden:true});g.append(cr);
   g.addEventListener('pointermove',e=>{const b=g.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,r=v.reduce((m,z)=>Math.abs(X(num(z[0]))-x)<Math.abs(X(num(m[0]))-x)?z:m),X1=X(num(r[0]));
-    cr.setAttribute('x1',X1);cr.setAttribute('x2',X1);cr.style.display='';tip.hidden=false;tip.textContent=`${dma(r[0])}: ${cien(r[1])} (${f0.format(r[2])} píxeles)`;tip.style.left=Math.max(0,Math.min(b.width-tip.offsetWidth,X1/W*b.width-tip.offsetWidth/2))+'px'});
+    cr.setAttribute('x1',X1);cr.setAttribute('x2',X1);cr.style.display='';tip.hidden=false;tip.textContent=`${dma(r[0])}: ${palabra(r[1])} (${cien(r[1])})`;tip.style.left=Math.max(0,Math.min(b.width-tip.offsetWidth,X1/W*b.width-tip.offsetWidth/2))+'px'});
   g.addEventListener('pointerleave',()=>{cr.style.display='none';tip.hidden=true});
   const li=(st,t)=>el('b',{},el('svg',{width:22,height:14,'aria-hidden':'true'},el('path',st)),t);
   w.append(g,tip,el('div',{class:'ley'},li({d:'M0 7h22',style:'stroke:var(--dato);stroke-width:3'},'Verdor'),w.dataset.banda?li({d:'M0 1h22v12h-22z',style:'fill:var(--banda);stroke:var(--mediana)'},'Entre el mínimo y el máximo de los años anteriores'):null,mal.length?li({d:'M8 4l6 6m0-6l-6 6',style:'stroke:var(--tinta2);stroke-width:1.6'},'Sin dato por nubes'):null));
@@ -612,12 +648,13 @@ function grafico(s,px,p){
 }
 function renderTabla(){
   const {campo,d,an}=vista,[k,s]=vista.orden,E=Object.keys(ESTADOS),norm=a=>{const x=Object.values(a.anios);return x.length>=3?mediana(x):null};
+  const verd=v=>v==null?'—':`${mayus(palabra(v))} (${cien(v)})`;
   const val={valor:p=>an[p.id].valor??-9,normal:p=>norm(an[p.id])??-9,estado:p=>E.indexOf(an[p.id].estado),fecha:p=>an[p.id].fecha??''};
   const L=[...campo.potreros].sort((a,b)=>{if(k==='nombre')return orden(a,b)*s;const x=val[k](a),y=val[k](b);return (x<y?-1:x>y?1:0)*s||orden(a,b)});
-  const cols=[['nombre','Potrero'],['valor','Verdor','n'],['normal','Normal en esta fecha','n'],['estado','Cómo está'],['fecha','Última imagen buena']];
-  $('tabla').tHead.replaceChildren(el('tr',{},...cols.map(([c,t,n])=>el('th',{scope:'col',class:n,'aria-sort':k===c?(s>0?'ascending':'descending'):null},el('button',{type:'button',text:t+(k===c?(s>0?' ▲':' ▼'):''),onclick:()=>{vista.orden=[c,k===c?-s:(n?-1:1)];renderTabla()}}))),el('th',{scope:'col',class:'n',text:'Píxeles limpios'})));
+  const cols=[['nombre','Potrero'],['valor','Cómo está hoy'],['normal','Lo habitual en esta fecha'],['estado','Qué pasa'],['fecha','Última imagen buena']];
+  $('tabla').tHead.replaceChildren(el('tr',{},...cols.map(([c,t,n])=>el('th',{scope:'col',class:n,'aria-sort':k===c?(s>0?'ascending':'descending'):null},el('button',{type:'button',text:t+(k===c?(s>0?' ▲':' ▼'):''),onclick:()=>{vista.orden=[c,k===c?-s:(c==='valor'||c==='normal'?-1:1)];renderTabla()}}))),el('th',{scope:'col',class:'n',text:'Píxeles limpios'})));
   $('tabla').tBodies[0].replaceChildren(...L.map(p=>{const a=an[p.id],r=(d.series[p.id]??[]).findLast(q=>q[0]===a.fecha);return el('tr',{},el('td',{},el('button',{class:'lnk',type:'button',text:`${p.nombre}, ${p.parcela}`,onclick:()=>elegirPotrero(p.id,true)})),
-    el('td',{class:'n',text:cien(a.valor)}),el('td',{class:'n','data-t':'Normal en esta fecha:',text:cien(norm(a))}),el('td',{},el('span',{class:'estado',style:'font-weight:400'},icono(a.estado),a.chico?'Muy chico para medirlo':ESTADOS[a.estado].t)),el('td',{'data-t':'Última imagen buena:',text:dma(a.fecha)}),el('td',{class:'n','data-t':'Píxeles limpios:',text:r?`${f0.format(r[2])} de ${f0.format(d.px[p.id])}`:'—'}))}));
+    el('td',{text:verd(a.valor)}),el('td',{'data-t':'Lo habitual en esta fecha:',text:verd(norm(a))}),el('td',{},el('span',{class:'estado',style:'font-weight:400'},icono(a.estado),a.chico?'Muy chico para medirlo':ESTADOS[a.estado].t)),el('td',{'data-t':'Última imagen buena:',text:dma(a.fecha)}),el('td',{class:'n','data-t':'Píxeles limpios:',text:r?`${f0.format(r[2])} de ${f0.format(d.px[p.id])}`:'—'}))}));
 }
 
 /* ===== 6. Dialogos y acciones ===== */
