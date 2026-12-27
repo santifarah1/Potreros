@@ -44,6 +44,8 @@ Se abre una vez con el enlace completo y se guarda en favoritos. Quien tenga ese
 - **Más bajo o más verde que todos los años:** contra la misma fecha, 12 días para cada lado, con 4 años o más.
 - Si casi todos los potreros saltan juntos y vuelven, descarta la imagen. Si todo cae en la última pasada, espera a la siguiente.
 
+El informe usa palabras: casi sin verde (menos de 20), poco verde (20 a 34), verde a medias (35 a 54), verde (55 a 74) y muy verde (75 o más). El texto es el mismo en la página y en el mail.
+
 El verdor es el NDVI por 100. No mide kilos de pasto ni distingue pasto de maleza.
 
 ## Pruebas

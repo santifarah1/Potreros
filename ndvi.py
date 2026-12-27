@@ -377,59 +377,92 @@ def dm(f):
     return f"{f[8:10]}/{f[5:7]}"
 
 
-def resumen(campo, d, hoy, enlace=""):
+def palabra(v):
+    n = cien(v)
+    return ("casi sin verde" if n < 20 else "poco verde" if n < 35 else "verde a medias" if n < 55
+            else "verde" if n < 75 else "muy verde")
+
+
+def informe(campo, d, hoy):
+    """Gemelo de informe() en index.html: mismo texto en la pagina y en el mail."""
     pasto = [p for p in campo["potreros"] if p["tipo"] == "pasto" and d["px"].get(p["id"], 0) >= MIN_PIXELES]
-    series = [d["series"][p["id"]] for p in pasto]
+    series = [d["series"].get(p["id"], []) for p in pasto]
     malas = fechas_dudosas(series)
     duda = a_confirmar(series, malas)
     if duda:
         malas = malas | {duda}
-    grupos = {}
-    for p, s in zip(pasto, series):
-        a = analizar(s, hoy, malas)
-        reciente = a["fecha"] and dias(a["fecha"], hoy) <= 7
-        n = p["nombre"].replace("Potrero ", "") + " de " + p["parcela"]
-        grupos.setdefault(a["estado"] if reciente else "viejo", []).append((n, a))
-    ultima = max((r[0] for s in series for r in s if r[1] is not None and r[0] not in malas), default=None)
-    t = [f"Resumen del campo, {dm(hoy)}", ""]
-    if not ultima:
-        return "\n".join(t + ["Todavía no hay ninguna imagen buena del campo."])
-    if dias(ultima, hoy) > 7:
-        t += ["Esta semana hubo nubes, no hay dato nuevo.", f"El último dato bueno es del {dm(ultima)}."]
-    else:
-        t += [f"Última imagen buena: {dm(ultima)}."]
-        viejos = len(grupos.get("viejo", []))
-        if viejos:
-            t += [f"En {viejos} potrero{'s' if viejos > 1 else ''} las nubes no dejaron ver esta semana."]
-    if duda:
-        t += [f"La imagen del {dm(duda)} parece tener nube fina. Espero a la próxima para confirmar."]
+    todos = [{"id": p["id"], "n": f"{p['nombre'].replace('Potrero ', '', 1)} ({p['parcela']})", "px": d["px"][p["id"]],
+              "a": analizar(s, hoy, malas)} for p, s in zip(pasto, series)]
+    vis = [x for x in todos if x["a"]["fecha"] and dias(x["a"]["fecha"], hoy) <= 7]
+    no = [x for x in todos if x not in vis]
+    ult = max((x["a"]["fecha"] or "" for x in todos), default="")
 
-    def bloque(titulo, clave, texto, orden):
-        g = sorted(grupos.get(clave, []), key=orden)
-        if not g:
-            return
-        t.extend(["", titulo])
-        t.extend(f"- El {n}: {texto(a)}" for n, a in g[:6])
-        if len(g) > 6:
-            t.append(f"- Y {len(g) - 6} más, en la página.")
-    bloque("Vienen cayendo:", "cayendo", lambda a: f"baja hace {a['pasos']} pasadas ({a['dias']} días), de {cien(a['desde'])} a {cien(a['valor'])}.",
-           lambda x: x[1]["valor"] - x[1]["desde"])
-    bloque("Bajaron fuerte en el último mes (puede ser pastoreo o corte):", "bajon",
-           lambda a: f"de {cien(a['antes'])} a {cien(a['valor'])}.", lambda x: x[1]["valor"] - x[1]["antes"])
-    bloque("En su mejor momento del año, para ir a mirarlos:", "mejor", lambda a: f"está en {cien(a['valor'])}.", lambda x: -x[1]["valor"])
-    bloque("Más bajos que todos los años anteriores en esta fecha:", "abajo",
-           lambda a: f"está en {cien(a['valor'])}, lo normal es {cien(statistics.median(a['anios'].values()))}.",
-           lambda x: x[1]["valor"] - statistics.median(x[1]["anios"].values()))
-    bloque("Más verdes que todos los años anteriores en esta fecha:", "arriba",
-           lambda a: f"está en {cien(a['valor'])}, lo normal es {cien(statistics.median(a['anios'].values()))}.",
-           lambda x: statistics.median(x[1]["anios"].values()) - x[1]["valor"])
-    n = len(grupos.get("normal", []))
-    if n:
-        t += ["", f"{'Los otros ' + str(n) + ' están' if n > 1 else 'El otro está'} sin cambios para destacar."]
-    t += ["", "El número es el verdor visto desde el satélite, de 0 a 100. No mide los kilos de pasto."]
-    if enlace:
-        t += ["", "Ver el mapa: " + enlace]
-    return "\n".join(t)
+    def g(e):
+        return [x for x in vis if x["a"]["estado"] == e]
+
+    def md(x):
+        return statistics.median(x["a"]["anios"].values())
+    fin = {"t": "Cómo leerlo", "p": ["Este informe mira el color del campo desde el satélite. No mide cuántos kilos de pasto hay "
+                                     "ni distingue el pasto de los yuyos."], "l": []}
+    if not vis:
+        p = ["Esta semana hubo nubes, no hay dato nuevo."] + ([f"La última imagen buena es del {dm(ult)}."] if ult else [])
+        return [{"t": "En pocas palabras", "p": p, "l": []}, fin]
+    p = []
+    con = [x for x in vis if len(x["a"]["anios"]) >= 3]
+    if con:
+        dif = sum(x["px"] * (x["a"]["valor"] - md(x)) for x in con) / sum(x["px"] for x in con)
+        como = "parecido a" if abs(dif) < .05 else ("bastante " if abs(dif) >= .15 else "") + ("más verde que" if dif > 0 else "menos verde que")
+        p.append(f"En general, el campo está {como} otros años para esta fecha.")
+    ir, bien = sum(len(g(e)) for e in ("bajon", "cayendo", "abajo")), len(g("mejor")) + len(g("arriba"))
+    p.append((f"Hay {ir} {'potreros' if ir > 1 else 'potrero'} para ir a mirar" if ir else "No hay ningún potrero que preocupe")
+             + (f" y {bien} que {'se destacan' if bien > 1 else 'se destaca'} por lo verde." if bien else "."))
+    p.append(f"La última imagen buena es del {dm(ult)}.")
+    if duda:
+        p.append(f"La imagen del {dm(duda)} parece tener nube fina. Hay que esperar a la próxima para confirmar.")
+    b = [{"t": "En pocas palabras", "p": p, "l": []}]
+
+    def bloque(e, titulo, intro, texto, clave_orden):
+        x = sorted(g(e), key=clave_orden)
+        if x:
+            b.append({"e": e, "t": titulo, "p": [intro] if intro else [], "l": [[y["id"], y["n"], texto(y["a"], y)] for y in x]})
+
+    def baja(a, _):
+        w, z = palabra(a["antes"]), palabra(a["valor"])
+        return f"bajó bastante en el último mes, aunque sigue {z}." if w == z else f"en el último mes pasó de {w} a {z}."
+
+    def cae(a, _):
+        w, z = palabra(a["desde"]), palabra(a["valor"])
+        return f"hace {a['dias']} días que baja" + (f", aunque sigue {z}." if w == z else f". Estaba {w} y ahora está {z}.")
+
+    def flojo(a, x):
+        w, z = palabra(md(x)), palabra(a["valor"])
+        return f"está {z}, menos que lo habitual." if w == z else f"está {z}. Lo habitual es que esté {w}."
+    bloque("bajon", "Perdieron el verde de golpe", "Si los pastorearon o los cortaron, es normal. Si no, conviene ir a verlos.",
+           baja, lambda x: x["a"]["valor"] - x["a"]["antes"])
+    bloque("cayendo", "Se vienen apagando de a poco", "Fijate si tienen hacienda, si les falta agua o si el pasto se está secando.",
+           cae, lambda x: x["a"]["valor"] - x["a"]["desde"])
+    bloque("abajo", "Más flojos que todos los años", "Para esta fecha suelen estar mejor.", flojo, lambda x: x["a"]["valor"] - md(x))
+    bloque("mejor", "En su mejor momento del año", "Buen momento para ir a verlos y decidir.",
+           lambda a, _: f"está {palabra(a['valor'])}.", lambda x: -x["a"]["valor"])
+    bloque("arriba", "Más verdes que todos los años", "",
+           lambda a, _: f"está {palabra(a['valor'])}, más que en esta fecha de cualquier año anterior.", lambda x: md(x) - x["a"]["valor"])
+    nor = g("normal")
+    if nor:
+        filas = [[None, w[0].upper() + w[1:], ", ".join(x["n"] for x in nor if palabra(x["a"]["valor"]) == w) + "."]
+                 for w in ("muy verde", "verde", "verde a medias", "poco verde", "casi sin verde")]
+        b.append({"e": "normal", "t": "El resto, sin cambios importantes" if ir or bien else "Cómo está cada uno", "p": [],
+                  "l": [f for f in filas if f[2] != "."]})
+    if no:
+        b.append({"e": "sin_dato", "t": "No se pudieron ver esta semana",
+                  "p": ["Los taparon las nubes o la sombra: " + ", ".join(x["n"] for x in no) + "."], "l": []})
+    return b + [fin]
+
+
+def resumen(campo, d, hoy, enlace=""):
+    t = [f"Informe del campo, {dm(hoy)}"]
+    for b in informe(campo, d, hoy):
+        t += ["", b["t"].upper(), *b["p"], *(f"- {x[1]}: {x[2]}" for x in b["l"])]
+    return "\n".join(t + (["", "Ver el mapa: " + enlace] if enlace else []))
 
 
 # ---------- avisos ----------
