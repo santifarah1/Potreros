@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "37 8 * * *"
       timezone: "America/Argentina/Buenos_Aires"
+    # Respaldo, por si GitHub saltea la de las 8:37. No repite el mail: datos/aviso.json anota la semana ya enviada.
+    - cron: "7 11 * * *"
+      timezone: "America/Argentina/Buenos_Aires"
   push:
     branches: [main]
   workflow_dispatch:
