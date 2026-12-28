@@ -26,6 +26,9 @@ Sigue el pasto de cada potrero con imágenes gratuitas de Sentinel-2. Todos los 
 6. **WhatsApp (opcional):** seguí los pasos de https://www.callmebot.com/blog/free-api-whatsapp-messages/ desde el teléfono que va a recibir el mensaje. Es un servicio gratuito de terceros, no de WhatsApp: puede ver el texto del resumen y puede fallar. El mail queda como respaldo.
 7. **Probar el aviso:** **Actions → Verdor de los potreros → Run workflow**, marcá "Mandar el resumen ahora".
 
+## Horarios
+Corre todos los días a las 8:37, con un respaldo a las 11:07 (hora de Argentina). El informe sale una sola vez por semana, en la primera corrida que funcione desde el lunes. GitHub puede atrasar las corridas.
+
 ## El enlace para abrir la página
 `https://TU-USUARIO.github.io/NOMBRE/#k=CLAVE`
 
